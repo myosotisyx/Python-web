@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+db.sqlite3
+db.sqlite3-*
+.venv/
+.env
+.django-secret-key
+*.log
+管理员账号.txt
