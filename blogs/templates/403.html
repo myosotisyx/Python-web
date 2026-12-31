@@ -1,0 +1,11 @@
+{% extends "blogs/base.html" %}
+{% block title %}无权编辑 · 远山手记{% endblock %}
+{% block content %}
+  <div class="wrap narrow">
+    <div class="panel empty">
+      <h1>无法编辑这篇文章</h1>
+      <p>只有文章作者可以修改内容。</p>
+      <a class="button" href="{% url 'blogs:index' %}">返回首页</a>
+    </div>
+  </div>
+{% endblock %}

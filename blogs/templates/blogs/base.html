@@ -1,0 +1,46 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}远山手记{% endblock %}</title>
+  <link rel="icon" href="{% static 'blogs/mark.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'blogs/site.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="wrap navbar" aria-label="主导航">
+      <a class="brand" href="{% url 'blogs:index' %}">
+        <img width="42" height="36" alt="" src="{% static 'blogs/mark.svg' %}">
+        远山手记
+      </a>
+      <div class="actions">
+        {% if user.is_authenticated %}
+          <span class="username">{{ user.first_name|default:user.username }}</span>
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}">后台</a>{% endif %}
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button class="text-button" type="submit">退出</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}">登录</a>
+          <a href="{% url 'accounts:register' %}">注册</a>
+        {% endif %}
+        <a class="button write" href="{% url 'blogs:new_post' %}">
+          <svg class="icon" aria-hidden="true"><use href="#pen"/></svg>写文章
+        </a>
+      </div>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="wrap">© {% now "Y" %} 远山手记</footer>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol viewBox="0 0 24 24" id="pen">
+      <path d="m15.5 5.5 3 3M4 20l4.2-1L20 7.2a2.25 2.25 0 0 0-3.2-3.2L5 15.8 4 20Zm9 0h7"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" id="arrow"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol viewBox="0 0 24 24" id="clock"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </svg>
+</body>
+</html>

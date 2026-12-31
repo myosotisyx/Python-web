@@ -1,0 +1,18 @@
+{% extends "blogs/base.html" %}
+{% block title %}{% if post %}编辑文章{% else %}写文章{% endif %} · 远山手记{% endblock %}
+{% block content %}
+  <div class="wrap narrow">
+    {% include 'blogs/back.html' %}
+    <section class="panel sheet">
+      <h1>{% if post %}编辑文章{% else %}写文章{% endif %}</h1>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <div class="form-end">
+          <a href="{% if post %}{% url 'blogs:post_detail' post.pk %}{% else %}{% url 'blogs:index' %}{% endif %}">取消</a>
+          <button class="button" type="submit">{% if post %}保存修改{% else %}发布文章{% endif %}</button>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "blogs/base.html" %}
+{% block content %}
+  <section class="hero">
+    <div class="wrap">
+      <h1>把日子写成风景</h1>
+      <p>记录沿途的见闻，和生活里的小事。</p>
+    </div>
+  </section>
+  <section class="wrap feed" aria-labelledby="articles">
+    <div class="toolbar">
+      <h2 id="articles">全部文章 <span class="count">{{ posts|length }}</span></h2>
+      <a class="order" href="{% if newest_first %}{% url 'blogs:index' %}{% else %}?order=newest{% endif %}"
+         title="切换至{% if newest_first %}最早{% else %}最新{% endif %}优先">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 6h10M3 11h7M3 16h4"/>
+          {% if newest_first %}<path d="M17 4v16m-4-4 4 4 4-4"/>{% else %}<path d="M17 20V4m-4 4 4-4 4 4"/>{% endif %}
+        </svg>
+        {% if newest_first %}最新优先{% else %}最早优先{% endif %}
+      </a>
+    </div>
+    {% for post in posts %}
+      <article class="panel entry">
+        {% include 'blogs/byline.html' %}
+        <h3><a href="{% url 'blogs:post_detail' post.pk %}">{{ post.title }}</a></h3>
+        <p class="excerpt">{{ post.text|truncatechars:130 }}</p>
+        <a class="read" href="{% url 'blogs:post_detail' post.pk %}" aria-label="阅读全文《{{ post.title }}》">
+          阅读全文 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+      </article>
+    {% empty %}
+      <div class="panel empty">
+        <p>还没有文章，来写下第一篇吧。</p>
+        <a class="button" href="{% url 'blogs:new_post' %}">写文章</a>
+      </div>
+    {% endfor %}
+  </section>
+{% endblock %}

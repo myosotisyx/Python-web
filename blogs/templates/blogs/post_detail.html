@@ -1,0 +1,12 @@
+{% extends "blogs/base.html" %}
+{% block title %}{{ post.title }} · 远山手记{% endblock %}
+{% block content %}
+  <div class="wrap narrow">
+    {% include 'blogs/back.html' %}
+    <article class="panel sheet">
+      <h1>{{ post.title }}</h1>
+      {% include 'blogs/byline.html' %}
+      <div class="body-text">{{ post.text|linebreaks }}</div>
+    </article>
+  </div>
+{% endblock %}

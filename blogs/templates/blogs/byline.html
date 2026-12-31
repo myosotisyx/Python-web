@@ -1,0 +1,15 @@
+<div class="byline">
+  {% with name=post.author.first_name|default:post.author.username %}
+    <span class="avatar" aria-hidden="true">{{ name|first|upper }}</span>
+    <span class="author">{{ name }}</span>
+  {% endwith %}
+  <time datetime="{{ post.date_added|date:'c' }}">
+    <svg class="icon" aria-hidden="true"><use href="#clock"/></svg>
+    {{ post.date_added|date:"Y年n月j日 H:i" }}
+  </time>
+  {% if user.pk == post.author_id %}
+    <a class="edit" href="{% url 'blogs:edit_post' post.pk %}">
+      <svg class="icon" aria-hidden="true"><use href="#pen"/></svg>编辑
+    </a>
+  {% endif %}
+</div>
