@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
@@ -29,6 +30,29 @@ class BlogTests(TestCase):
         self.assertContains(self.client.get(self.detail), '去看云。')
         self.assertEqual(list(self.client.get('/?order=newest').context['posts']), [self.post, older])
 
+    def test_equal_timestamps_use_primary_key_for_stable_order(self):
+        other = BlogPost.objects.create(title='归途', text='穿过山谷。', author=self.reader)
+        BlogPost.objects.filter(pk=other.pk).update(date_added=self.post.date_added)
+        self.assertEqual(list(self.client.get('/').context['posts']), [self.post, other])
+        self.assertEqual(list(self.client.get('/?order=newest').context['posts']), [other, self.post])
+
+    def test_public_list_loads_authors_in_one_query(self):
+        for count in (2, 20, 100):
+            with self.subTest(count=count):
+                BlogPost.objects.bulk_create([
+                    BlogPost(title=f'手记 {i}', text='晴。', author=self.reader)
+                    for i in range(BlogPost.objects.count(), count)
+                ])
+                # 在计数区间内渲染完整首页，让模板实际读取每篇文章的作者。
+                with self.assertNumQueries(1):
+                    response = self.client.get('/')
+                self.assertContains(response, '青石', count=count - 1)
+                # 对照组仅移除作者联查，使用同一份数据和模板。
+                with patch.object(BlogPost.objects, 'select_related', return_value=BlogPost.objects.all()):
+                    with self.assertNumQueries(count + 1):
+                        baseline = self.client.get('/')
+                self.assertEqual(response.content, baseline.content)
+
     def test_anonymous_cannot_open_or_submit_forms(self):
         for url in (self.new, self.edit):
             for response in (self.client.get(url), self.client.post(url, {'title': '雨', 'text': '风'})):
@@ -38,11 +62,17 @@ class BlogTests(TestCase):
         self.assertEqual(self.post.title, '山路')
 
     def test_another_user_cannot_edit_even_by_direct_post(self):
-        self.client.force_login(self.reader)
-        self.assertNotContains(self.client.get(self.detail), self.edit)
-        self.assertEqual(self.client.get(self.edit).status_code, 403)
-        response = self.client.post(self.edit, {'title': '新标题', 'text': '新内容', 'author': self.reader.pk})
-        self.assertEqual(response.status_code, 403)
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.reader)
+        page = client.get(self.detail)
+        self.assertNotContains(page, self.edit)
+        self.assertEqual(client.get(self.edit).status_code, 403)
+        # 使用当前读者的有效令牌，确认拒绝请求的是作者检查。
+        response = client.post(self.edit, {
+            'title': '新标题', 'text': '新内容', 'author': self.reader.pk,
+            'csrfmiddlewaretoken': client.cookies['csrftoken'].value,
+        })
+        self.assertContains(response, '只有文章作者可以修改内容', status_code=403)
         self.post.refresh_from_db()
         self.assertEqual((self.post.title, self.post.text, self.post.author), ('山路', '去看云。', self.writer))
 
